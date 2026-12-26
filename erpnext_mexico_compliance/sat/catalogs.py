@@ -3,9 +3,11 @@ For license information, please see license.txt
 """
 
 import bz2
+import glob
 import os
 import sqlite3
 import tempfile
+import time
 
 import frappe
 import requests
@@ -34,6 +36,11 @@ from erpnext_mexico_compliance.erpnext_mexico_compliance.doctype.sat_uom_key.sat
 	SATUOMKey,
 )
 
+# Downloads are named with this prefix so leftovers from killed jobs can be found.
+DOWNLOAD_PREFIX = "sat_catalog_"
+# Older downloads belong to jobs that were killed (e.g. by a worker restart).
+STALE_DOWNLOAD_AGE = 3600
+
 
 class CatalogManager:
 	def __init__(self):
@@ -48,13 +55,25 @@ class CatalogManager:
 		os.remove(self.db_path)
 
 	def download_db(self):
+		self._remove_stale_downloads()
 		url = "https://github.com/phpcfdi/resources-sat-catalogs/releases/latest/download/catalogs.db.bz2"
 		response = requests.get(url=url)
 		response.raise_for_status()
-		with tempfile.NamedTemporaryFile(delete=False) as f:
+		with tempfile.NamedTemporaryFile(prefix=DOWNLOAD_PREFIX, suffix=".db", delete=False) as f:
 			decompressed = bz2.decompress(response.content)
 			f.write(decompressed)
 		return f.name
+
+	@staticmethod
+	def _remove_stale_downloads():
+		"""Removes downloads left behind by jobs that were killed before __exit__ ran."""
+		cutoff = time.time() - STALE_DOWNLOAD_AGE
+		for path in glob.glob(os.path.join(tempfile.gettempdir(), f"{DOWNLOAD_PREFIX}*")):
+			try:
+				if os.path.getmtime(path) < cutoff:
+					os.remove(path)
+			except OSError:
+				pass
 
 	def _get_query_result_as_dict(self, fields: list, items: list[tuple]):
 		"""Transforms a query result into a list of dictionaries.

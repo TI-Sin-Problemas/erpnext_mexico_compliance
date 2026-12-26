@@ -7,12 +7,13 @@ import bz2
 import os
 import shutil
 import tempfile
+import time
 from unittest.mock import patch
 
 from frappe.tests import IntegrationTestCase
 
 from erpnext_mexico_compliance import sat
-from erpnext_mexico_compliance.sat.catalogs import CatalogManager
+from erpnext_mexico_compliance.sat.catalogs import DOWNLOAD_PREFIX, STALE_DOWNLOAD_AGE, CatalogManager
 
 UPDATE_FUNCTIONS = (
 	sat.update_tax_regimes,
@@ -61,3 +62,29 @@ class TestCatalogUpdateCleanup(CatalogDownloadTestCase):
 				with self.assertRaises(RuntimeError):
 					update()
 				self.assertEqual(self.leftover_files(), [])
+
+
+class TestStaleDownloadCleanup(CatalogDownloadTestCase):
+	def make_file(self, name: str, age: int) -> str:
+		path = os.path.join(self.tmp_dir, name)
+		with open(path, "wb"):
+			pass
+		mtime = time.time() - age
+		os.utime(path, (mtime, mtime))
+		return path
+
+	def test_download_uses_prefix(self):
+		with CatalogManager() as manager:
+			self.assertTrue(os.path.basename(manager.db_path).startswith(DOWNLOAD_PREFIX))
+
+	def test_download_removes_stale_downloads_only(self):
+		stale = self.make_file(f"{DOWNLOAD_PREFIX}stale.db", STALE_DOWNLOAD_AGE + 60)
+		recent = self.make_file(f"{DOWNLOAD_PREFIX}recent.db", 60)
+		unrelated = self.make_file("unrelated.db", STALE_DOWNLOAD_AGE + 60)
+
+		with CatalogManager():
+			pass
+
+		self.assertFalse(os.path.exists(stale))
+		self.assertTrue(os.path.exists(recent))
+		self.assertTrue(os.path.exists(unrelated))
