@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from frappe.tests import IntegrationTestCase
 
-from erpnext_mexico_compliance import sat
+from erpnext_mexico_compliance import hooks, sat
 from erpnext_mexico_compliance.sat.catalogs import DOWNLOAD_PREFIX, STALE_DOWNLOAD_AGE, CatalogManager
 
 UPDATE_FUNCTIONS = (
@@ -88,3 +88,25 @@ class TestStaleDownloadCleanup(CatalogDownloadTestCase):
 		self.assertFalse(os.path.exists(stale))
 		self.assertTrue(os.path.exists(recent))
 		self.assertTrue(os.path.exists(unrelated))
+
+
+class TestUpdateAllCatalogs(CatalogDownloadTestCase):
+	def test_downloads_once_for_all_catalogs(self):
+		with patch.object(CatalogManager, "update_doctype") as update_doctype:
+			sat.update_all_catalogs()
+
+		self.requests.get.assert_called_once()
+		updated = [c.args[0] for c in update_doctype.call_args_list]
+		self.assertEqual(updated, list(sat.CATALOG_DOCTYPES))
+		self.assertEqual(self.leftover_files(), [])
+
+	def test_removes_download_on_error(self):
+		with patch.object(CatalogManager, "update_doctype", side_effect=[None, RuntimeError]):
+			with self.assertRaises(RuntimeError):
+				sat.update_all_catalogs()
+
+		self.assertEqual(self.leftover_files(), [])
+
+	def test_runs_weekly(self):
+		weekly_long = hooks.scheduler_events["weekly_long"]
+		self.assertIn("erpnext_mexico_compliance.sat.update_all_catalogs", weekly_long)

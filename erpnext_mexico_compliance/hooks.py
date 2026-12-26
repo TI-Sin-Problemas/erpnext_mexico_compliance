@@ -169,6 +169,7 @@ scheduler_events = {
 	# 		"erpnext_mexico_compliance.tasks.daily"
 	# 	],
 	"hourly": ["erpnext_mexico_compliance.tasks.check_cancellation_status"],
+	"weekly_long": ["erpnext_mexico_compliance.sat.update_all_catalogs"],
 	# 	"weekly": [
 	# 		"erpnext_mexico_compliance.tasks.weekly"
 	# 	],

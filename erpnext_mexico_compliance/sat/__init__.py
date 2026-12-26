@@ -4,6 +4,24 @@ For license information, please see license.txt
 
 from .catalogs import CatalogManager
 
+# SAT CFDI Use links to SAT Tax Regime, so tax regimes go first.
+CATALOG_DOCTYPES = (
+	"SAT Tax Regime",
+	"SAT CFDI Use",
+	"SAT Payment Option",
+	"SAT Payment Method",
+	"SAT Product or Service Key",
+	"SAT Relationship Type",
+	"SAT UOM Key",
+)
+
+
+def update_all_catalogs():
+	"""Updates every SAT catalog from a single download."""
+	with CatalogManager() as manager:
+		for doctype in CATALOG_DOCTYPES:
+			manager.update_doctype(doctype)
+
 
 def update_tax_regimes():
 	with CatalogManager() as manager:
