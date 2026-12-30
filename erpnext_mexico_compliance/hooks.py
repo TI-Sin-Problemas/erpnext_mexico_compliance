@@ -143,7 +143,6 @@ override_doctype_class = {
 	"Employee": "erpnext_mexico_compliance.overrides.employee.Employee",
 	"Payment Entry": "erpnext_mexico_compliance.overrides.payment_entry.PaymentEntry",
 	"Sales Invoice": "erpnext_mexico_compliance.overrides.sales_invoice.SalesInvoice",
-	"Sales Invoice Item": "erpnext_mexico_compliance.overrides.sales_invoice_item.SalesInvoiceItem",
 }
 
 # Document Events
@@ -181,6 +180,15 @@ scheduler_events = {
 # -------
 
 # before_tests = "erpnext_mexico_compliance.install.before_tests"
+
+# Extend DocType Class
+# ------------------------------
+#
+# Specify custom mixins to extend the standard doctype controller.
+extend_doctype_class = {
+	"Sales Invoice Item": "erpnext_mexico_compliance.overrides.sales_invoice_item.SalesInvoiceItem",
+	"Item Wise Tax Detail": "erpnext_mexico_compliance.mixins.item_wise_tax_detail.ItemWiseTaxDetail",
+}
 
 # Overriding Methods
 # ------------------------------

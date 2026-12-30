@@ -6,6 +6,7 @@ For license information, please see license.txt
 import sys
 from datetime import datetime
 from decimal import Decimal
+from functools import cached_property
 
 import frappe
 from erpnext.accounts.doctype.sales_invoice import sales_invoice
@@ -112,11 +113,11 @@ class SalesInvoice(CommonController, sales_invoice.SalesInvoice):
 		"""Address DocType of the customer"""
 		return frappe.get_doc("Address", self.customer_address)
 
-	@property
+	@cached_property
 	def tax_accounts(self) -> list[dict]:
 		"""Returns a list of dictionaries containing tax account information.
 
-		The list includes the name, tax type, and tax rate of each account.
+		The list includes the name and tax type of each account.
 		The accounts are filtered by the names of the account heads in the invoice's taxes.
 
 		Returns:
@@ -126,7 +127,7 @@ class SalesInvoice(CommonController, sales_invoice.SalesInvoice):
 		return frappe.get_list(
 			"Account",
 			filters={"name": ["in", heads]},
-			fields=["name", "tax_type", "tax_rate"],
+			fields=["name", "tax_type"],
 		)
 
 	def validate_company_address(self):
@@ -339,9 +340,38 @@ class SalesInvoice(CommonController, sales_invoice.SalesInvoice):
 			amount = abs(self.grand_total if self.is_rounded_total_disabled() else self.rounded_total)
 			self.in_words = money_in_words(amount, self.currency)
 
+	def validate_taxes(self):
+		"""Validates the tax rows and tax accounts on the invoice.
+
+		Only the "On Net Total" charge type is supported for CFDI stamping, and
+		every tax account must have a tax type (IVA, ISR or IEPS).
+
+		Raises:
+			frappe.ValidationError: If any issues were found.
+		"""
+		msgs = []
+		for tax in self.taxes:
+			if tax.charge_type != "On Net Total":
+				msgs.append(
+					_(
+						"Tax row {0} ({1}) uses charge type {2}. "
+						'Only "On Net Total" is supported for CFDI stamping.'
+					).format(tax.idx, tax.account_head, tax.charge_type)
+				)
+
+		for account in self.tax_accounts:
+			if not account.get("tax_type"):
+				account_name = account.get("name")
+				anchor = f'<a href="/app/account/{account_name}">{account_name}</a>'
+				msgs.append(_("Account {} does not have a tax type.").format(anchor))
+
+		if msgs:
+			frappe.throw(msgs, as_list=True)
+
 	def validate(self):
 		super().validate()
 		self.validate_company_address()
+		self.validate_taxes()
 
 		# Check if all related sales invoices have been stamped
 		msgs = []
