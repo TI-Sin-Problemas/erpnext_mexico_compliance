@@ -4,21 +4,20 @@ For license information, please see license.txt
 """
 
 import typing as t
-from decimal import Decimal
 
 import frappe
 from erpnext.accounts.doctype.sales_invoice_item import sales_invoice_item
 from erpnext.setup.doctype.uom.uom import UOM
 from frappe import _
 from frappe.utils import strip_html
-from satcfdi.create.cfd import catalogos, cfdi40
+from satcfdi.create.cfd import cfdi40
 
 if t.TYPE_CHECKING:
 	from erpnext.stock.doctype.item.item import Item
 
 
 class SalesInvoiceItem(sales_invoice_item.SalesInvoiceItem):
-	"""ERPNext Sales Invoice Item override"""
+	"""ERPNext Sales Invoice Item extension"""
 
 	from typing import TYPE_CHECKING
 
@@ -111,30 +110,9 @@ class SalesInvoiceItem(sales_invoice_item.SalesInvoiceItem):
 	@property
 	def cfdi_taxes(self) -> cfdi40.Impuestos:
 		"""The `cfdi40.Impuestos` object representing the taxes for this sales invoice item."""
-		withholding_taxes = []
-		transferred_taxes = []
-		for account in self.parent_doc.tax_accounts:
-			if not account["tax_type"]:
-				account_name = account["name"]
-				anchor = f'<a href="/app/account/{account_name}">{account_name}</a>'
-				frappe.throw(_("Account {} does not have a tax type.").format(anchor))
-			tax_type = catalogos.Impuesto[account["tax_type"]]
-			tax_rate = Decimal(str(account["tax_rate"])) / 100
-			tax_rate = tax_rate.quantize(Decimal("1.000000"))
+		taxes = [t.as_cfdi() for t in self.parent_doc.item_wise_tax_details if t.item_row == self.name]
 
-			if tax_rate < 0:
-				withholding = cfdi40.Retencion(
-					impuesto=tax_type,
-					tipo_factor=catalogos.TipoFactor.TASA,
-					tasa_o_cuota=Decimal(tax_rate * -1),
-				)
-				withholding_taxes.append(withholding)
-			else:
-				transferred = cfdi40.Traslado(
-					impuesto=tax_type,
-					tipo_factor=catalogos.TipoFactor.TASA,
-					tasa_o_cuota=tax_rate,
-				)
-				transferred_taxes.append(transferred)
-
-		return cfdi40.Impuestos(retenciones=withholding_taxes, traslados=transferred_taxes)
+		return cfdi40.Impuestos(
+			retenciones=[t for t in taxes if isinstance(t, cfdi40.Retencion)],
+			traslados=[t for t in taxes if isinstance(t, cfdi40.Traslado)],
+		)

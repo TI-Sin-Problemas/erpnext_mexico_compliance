@@ -6,6 +6,7 @@ For license information, please see license.txt
 import sys
 from datetime import datetime
 from decimal import Decimal
+from functools import cached_property
 
 import frappe
 from erpnext.accounts.doctype.sales_invoice import sales_invoice
@@ -112,11 +113,11 @@ class SalesInvoice(CommonController, sales_invoice.SalesInvoice):
 		"""Address DocType of the customer"""
 		return frappe.get_doc("Address", self.customer_address)
 
-	@property
+	@cached_property
 	def tax_accounts(self) -> list[dict]:
 		"""Returns a list of dictionaries containing tax account information.
 
-		The list includes the name, tax type, and tax rate of each account.
+		The list includes the name and tax type of each account.
 		The accounts are filtered by the names of the account heads in the invoice's taxes.
 
 		Returns:
@@ -126,7 +127,7 @@ class SalesInvoice(CommonController, sales_invoice.SalesInvoice):
 		return frappe.get_list(
 			"Account",
 			filters={"name": ["in", heads]},
-			fields=["name", "tax_type", "tax_rate"],
+			fields=["name", "tax_type"],
 		)
 
 	def validate_company_address(self):
@@ -339,9 +340,81 @@ class SalesInvoice(CommonController, sales_invoice.SalesInvoice):
 			amount = abs(self.grand_total if self.is_rounded_total_disabled() else self.rounded_total)
 			self.in_words = money_in_words(amount, self.currency)
 
+	def validate_taxes(self):
+		"""Validates the tax rows and tax accounts on the invoice.
+
+		Only the "On Net Total" charge type is supported for CFDI stamping,
+		every tax account must have a tax type (IVA, ISR or IEPS), and no item
+		may have a repeated tax combination.
+
+		Raises:
+			frappe.ValidationError: If any issues were found.
+		"""
+		msgs = []
+		for tax in self.taxes:
+			if tax.charge_type != "On Net Total":
+				msgs.append(
+					_(
+						"Tax row {0} ({1}) uses charge type {2}. "
+						'Only "On Net Total" is supported for CFDI stamping.'
+					).format(tax.idx, tax.account_head, tax.charge_type)
+				)
+
+		for account in self.tax_accounts:
+			if not account.get("tax_type"):
+				account_name = account.get("name")
+				anchor = f'<a href="/app/account/{account_name}">{account_name}</a>'
+				msgs.append(_("Account {} does not have a tax type.").format(anchor))
+
+		msgs.extend(self._get_repeated_tax_messages())
+
+		if msgs:
+			frappe.throw(msgs, as_list=True)
+
+	def _get_repeated_tax_messages(self) -> list[str]:
+		"""Builds an error message for every repeated tax combination on the items.
+
+		SAT rejects a Concepto with a repeated Impuesto, TipoFactor and
+		TasaOCuota combination in the same Impuestos node. Repeated combinations
+		cannot be merged into a single node because the combined rate is not a
+		valid SAT tax rate, so the invoice must be corrected while it is still
+		a draft: tax rows are read-only after submit.
+
+		Returns:
+			list[str]: One message per repeated combination.
+		"""
+		accounts = {account["name"]: account for account in self.tax_accounts}
+		seen = {}
+		reported = set()
+		msgs = []
+		for detail in getattr(self, "_item_wise_tax_details", None) or []:
+			tax = detail.tax
+			if tax.charge_type != "On Net Total":
+				continue
+			account = accounts.get(tax.account_head)
+			if not account:
+				continue
+			# Withholdings (negative rate) and transferred taxes are separate
+			# nodes, so the kind is part of the combination.
+			kind = "Retencion" if detail.rate < 0 else "Traslado"
+			rate = abs(detail.rate)
+			combination = (detail.item.name, kind, account["tax_type"], rate)
+			if combination in seen and combination not in reported:
+				msgs.append(
+					_(
+						"Item {0} at row {1} has a repeated tax: {2} at {3:g}%. "
+						"Combine the tax rows with the same account and rate into a single row."
+					).format(detail.item.item_code, detail.item.idx, account["tax_type"], rate)
+				)
+				reported.add(combination)
+			seen[combination] = detail
+
+		return msgs
+
 	def validate(self):
 		super().validate()
 		self.validate_company_address()
+		self.validate_taxes()
 
 		# Check if all related sales invoices have been stamped
 		msgs = []

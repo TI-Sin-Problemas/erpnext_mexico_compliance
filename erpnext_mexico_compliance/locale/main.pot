@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ERPNext Mexico Compliance VERSION\n"
 "Report-Msgid-Bugs-To: info@tisinproblemas.com\n"
-"POT-Creation-Date: 2026-11-08 08:33+0000\n"
-"PO-Revision-Date: 2026-11-08 08:33+0000\n"
+"POT-Creation-Date: 2026-12-31 06:23+0000\n"
+"PO-Revision-Date: 2026-12-31 06:23+0000\n"
 "Last-Translator: info@tisinproblemas.com\n"
 "Language-Team: info@tisinproblemas.com\n"
 "MIME-Version: 1.0\n"
@@ -47,7 +47,7 @@ msgstr ""
 msgid "API Secret"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice_item.py:120
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:367
 #, python-brace-format
 msgid "Account {} does not have a tax type."
 msgstr ""
@@ -96,7 +96,7 @@ msgid "Addenda"
 msgstr ""
 
 #: erpnext_mexico_compliance/overrides/payment_entry.py:206
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:150
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:146
 #, python-brace-format
 msgid "Address {0} has no zip code"
 msgstr ""
@@ -175,7 +175,7 @@ msgid "CFDI Stamped Successfully"
 msgstr ""
 
 #: erpnext_mexico_compliance/overrides/payment_entry.py:82
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:83
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:79
 msgid "CFDI Stamping Error"
 msgstr ""
 
@@ -199,8 +199,8 @@ msgstr ""
 msgid "CFDI Status: {0}"
 msgstr ""
 
-#: erpnext_mexico_compliance/ws_client/client.py:64
-#: erpnext_mexico_compliance/ws_client/client.py:71
+#: erpnext_mexico_compliance/ws_client/client.py:52
+#: erpnext_mexico_compliance/ws_client/client.py:55
 msgid "CFDI Web Service Error"
 msgstr ""
 
@@ -352,7 +352,7 @@ msgid "Company for which this certificate will be used to sign CFDI"
 msgstr ""
 
 #: erpnext_mexico_compliance/overrides/payment_entry.py:210
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:154
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:150
 #, python-brace-format
 msgid "Company {0} has no address"
 msgstr ""
@@ -391,7 +391,7 @@ msgid "Customer"
 msgstr ""
 
 #: erpnext_mexico_compliance/overrides/payment_entry.py:223
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:178
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:174
 #, python-brace-format
 msgid "Customer address {0} has no zip code"
 msgstr ""
@@ -406,13 +406,13 @@ msgstr ""
 msgid "Customer {0} has no primary address"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:169
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:165
 #, python-brace-format
 msgid "Customer {0} has no tax ID"
 msgstr ""
 
 #: erpnext_mexico_compliance/overrides/payment_entry.py:98
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:172
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:168
 #, python-brace-format
 msgid "Customer {0} has no tax regime"
 msgstr ""
@@ -495,7 +495,7 @@ msgstr ""
 msgid "Download acknowledgement"
 msgstr ""
 
-#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:105
+#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:103
 #, python-brace-format
 msgid "Duplicated PDF template for {} and {}"
 msgstr ""
@@ -565,8 +565,8 @@ msgstr ""
 msgid "Files"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:101
-#: erpnext_mexico_compliance/overrides/sales_invoice_item.py:89
+#: erpnext_mexico_compliance/mixins/sales_invoice_item.py:88
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:97
 #, python-brace-format
 msgid "From {}"
 msgstr ""
@@ -623,7 +623,7 @@ msgid "Indicates the method used to make a payment, in accordance with the SAT c
 msgstr ""
 
 #: erpnext_mexico_compliance/overrides/payment_entry.py:269
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:269
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:265
 msgid "Invalid CFDI"
 msgstr ""
 
@@ -668,7 +668,7 @@ msgstr ""
 msgid "Invalid email contact type: {}"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:180
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:176
 msgid "Invoice has no billing address"
 msgstr ""
 
@@ -688,9 +688,14 @@ msgstr ""
 msgid "Is Premium"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice_item.py:44
+#: erpnext_mexico_compliance/mixins/sales_invoice_item.py:43
 #, python-brace-format
 msgid "Item {0} at row {1} does not have a SAT Product or Service Key"
+msgstr ""
+
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:405
+#, python-brace-format
+msgid "Item {0} at row {1} has a repeated tax: {2} at {3:g}%. Combine the tax rows with the same account and rate into a single row."
 msgstr ""
 
 #: erpnext_mexico_compliance/public/js/sales_invoice.js:34
@@ -789,6 +794,11 @@ msgstr ""
 msgid "No recipients found for the current document."
 msgstr ""
 
+#: erpnext_mexico_compliance/mixins/item_wise_tax_detail.py:39
+#, python-brace-format
+msgid "No tax account {} found"
+msgstr ""
+
 #. Label of the pdf_templates (Table) field in DocType 'CFDI Stamping Settings'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.json:80
 msgid "PDF Templates"
@@ -830,7 +840,7 @@ msgstr ""
 msgid "Please save the CFDI PDF Template first"
 msgstr ""
 
-#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:111
+#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:109
 msgid "Please select a type of contact to send the email to"
 msgstr ""
 
@@ -870,7 +880,7 @@ msgstr ""
 msgid "Related Sales Invoice"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:354
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:423
 #, python-brace-format
 msgid "Related Sales Invoice {0} has not been stamped"
 msgstr ""
@@ -1124,6 +1134,16 @@ msgstr ""
 msgid "Tax regimes"
 msgstr ""
 
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:358
+#, python-brace-format
+msgid "Tax row {0} ({1}) uses charge type {2}. Only \"On Net Total\" is supported for CFDI stamping."
+msgstr ""
+
+#: erpnext_mexico_compliance/mixins/item_wise_tax_detail.py:35
+#, python-brace-format
+msgid "Tax row {} not found in invoice taxes"
+msgstr ""
+
 #. Label of the test_mode (Check) field in DocType 'CFDI Stamping Settings'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.json:44
 msgid "Test mode"
@@ -1143,7 +1163,7 @@ msgstr ""
 msgid "The query token required to use Banxico's SIE API. You can obtain a token on the following URL: https://www.banxico.org.mx/SieAPIRest/service/v1/token"
 msgstr ""
 
-#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:151
+#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:149
 #, python-brace-format
 msgid "The value of {0} is set from the site config and cannot be changed here. Only the site admin can change it."
 msgstr ""
@@ -1167,8 +1187,8 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice.py:102
-#: erpnext_mexico_compliance/overrides/sales_invoice_item.py:93
+#: erpnext_mexico_compliance/mixins/sales_invoice_item.py:92
+#: erpnext_mexico_compliance/overrides/sales_invoice.py:98
 #, python-brace-format
 msgid "To {}"
 msgstr ""
@@ -1178,7 +1198,7 @@ msgstr ""
 msgid "UOM Name"
 msgstr ""
 
-#: erpnext_mexico_compliance/overrides/sales_invoice_item.py:50
+#: erpnext_mexico_compliance/mixins/sales_invoice_item.py:49
 #, python-brace-format
 msgid "UOM {0} at row {1} does not have a SAT UOM Key"
 msgstr ""
@@ -1219,7 +1239,7 @@ msgstr ""
 msgid "View PDF file"
 msgstr ""
 
-#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:88
+#: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:86
 #, python-brace-format
 msgid "Warning: {} CFDI credits remaining."
 msgstr ""
