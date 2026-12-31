@@ -388,8 +388,21 @@ class TestStampSalesInvoiceMocked(_SalesInvoiceStampFixture, IntegrationTestCase
 	CSD_PASSWORD = "12345678a"
 	SAT_PRODUCT_SERVICE_KEY = "43222610"
 
+	# SAT catalog rows the stamping flow links to: the doctype, its key and
+	# the catalog name. The app never loads the catalogs on install; sites
+	# get them from the catalog updater.
+	SAT_RECORDS = (
+		("SAT Tax Regime", "601", "General de Ley Personas Morales"),
+		("SAT Tax Regime", "612", "Personas Fisicas con Actividades Empresariales y Profesionales"),
+		("SAT CFDI Use", "G01", "Adquisicion de mercancias"),
+		("SAT Payment Option", "PUE", "Pago en una sola exhibicion"),
+		("SAT UOM Key", "H87", "Pieza"),
+		("SAT Product or Service Key", "43222610", "Concentradores o hubs de servicio de red"),
+	)
+
 	def setUp(self):
 		self._fixture_files: list[Path] = []
+		self._make_sat_catalogs()
 		# Bare sites have no Address Template; the Address doctype extension
 		# requires a default one to update its display fields. The render
 		# context is the address itself, not a "doc" wrapper.
@@ -460,6 +473,25 @@ class TestStampSalesInvoiceMocked(_SalesInvoiceStampFixture, IntegrationTestCase
 			.insert()
 			.name
 		)
+
+	def _make_sat_catalogs(self):
+		"""Creates the SAT catalog rows the flow links to when the site has none.
+
+		Each row is a tuple of doctype, key and catalog name. The SAT UOM Key
+		doctype names its required text field ``uom_name`` instead of
+		``description``.
+		"""
+		for doctype, key, name in self.SAT_RECORDS:
+			if frappe.db.exists(doctype, key):
+				continue
+			frappe.get_doc(
+				{
+					"doctype": doctype,
+					"key": key,
+					"key_name": name,
+					"uom_name" if doctype == "SAT UOM Key" else "description": name,
+				}
+			).insert()
 
 	def _make_fiscal_year(self):
 		"""Creates a fiscal year for the posting date when none covers it.
