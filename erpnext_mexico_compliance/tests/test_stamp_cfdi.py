@@ -3,13 +3,20 @@ Copyright (c) 2026, TI Sin Problemas and contributors
 For license information, please see license.txt
 """
 
+import base64
 import unittest
+import uuid
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from lxml import etree
 from satcfdi.cfdi import CFDI
+
+CFDI_NS = "http://www.sat.gob.mx/cfd/4"
+TFD_NS = "http://www.sat.gob.mx/TimbreFiscalDigital"
 
 # Mexico keeps a single UTC-6 offset since it dropped DST in 2022.
 MEXICO_UTC_OFFSET = timedelta(hours=-6)
@@ -31,6 +38,31 @@ def _mexico_now() -> datetime:
 	return datetime.now(UTC).replace(tzinfo=None) + MEXICO_UTC_OFFSET
 
 
+def _add_timbre_fiscal(xml: str) -> str:
+	"""Appends a TimbreFiscalDigital to a signed CFDI XML.
+
+	The web service returns the signed XML plus the tax stamp; the mock
+	service reproduces the same shape so the app processes it identically.
+	"""
+	root = etree.fromstring(xml.encode("utf-8"))
+	complemento = root.find(f"{{{CFDI_NS}}}Complemento")
+	if complemento is None:
+		complemento = etree.SubElement(root, f"{{{CFDI_NS}}}Complemento")
+
+	timbre = etree.SubElement(complemento, f"{{{TFD_NS}}}TimbreFiscalDigital")
+	timbre.set("Version", "1.1")
+	timbre.set("UUID", str(uuid.uuid4()).upper())
+	timbre.set("FechaTimbrado", _mexico_now().strftime("%Y-%m-%dT%H:%M:%S"))
+	# satcfdi's TFD parser expects this attribute name, which the web service
+	# emits truncated instead of SAT's official "RfcProvCertificado".
+	timbre.set("RfcProvCertif", "SAT970701NN3")
+	timbre.set("SelloCFD", root.get("Sello"))
+	timbre.set("NoCertificadoSAT", "00001000000518075181")
+	timbre.set("SelloSAT", base64.b64encode(uuid.uuid4().bytes * 16).decode())
+
+	return etree.tostring(root, xml_declaration=True, encoding="utf-8").decode()
+
+
 # Tax regimes grouped by the type of taxpayer they apply to (SAT rule CFDI40141).
 LEGAL_ENTITY_REGIMES = frozenset({"601", "603", "620"})
 PHYSICAL_PERSON_REGIMES = frozenset(
@@ -38,27 +70,37 @@ PHYSICAL_PERSON_REGIMES = frozenset(
 )
 
 
-class TestStampSalesInvoice(IntegrationTestCase):
-	"""Functional test of the CFDI stamping flow against the staging web service.
+class MockStampingService:
+	"""Answers the CFDI web service client locally, without network requests.
 
-	Runs only on sites with the stamping web service configured through the
-	``cfdi_api_key``, ``cfdi_api_secret`` and ``cfdi_test_mode`` site config
-	keys; CI and bare sites skip the whole class.
+	Implements the methods the app calls on the client during the stamping
+	flow: the stamp response carries the signed XML plus a TimbreFiscalDigital.
 	"""
 
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		cls.settings = frappe.get_single("CFDI Stamping Settings")
-		if not (cls.settings.api_key and cls.settings.get_secret()):
-			raise unittest.SkipTest("CFDI stamping web service is not configured")
+	def __init__(self):
+		self.stamped: list[str] = []
 
+	def stamp(self, cfdi) -> dict:
+		"""Stamps the CFDI and records the response XML."""
+		stamped = _add_timbre_fiscal(cfdi.xml_bytes().decode("utf-8"))
+		self.stamped.append(stamped)
+		return {"xml": stamped}
+
+	def get_subscription(self) -> dict:
+		return {"available_credits": 100}
+
+
+class _SalesInvoiceStampFixture:
+	"""Shared fixtures and assertions for the stamping tests."""
+
+	@classmethod
+	def _get_csd(cls) -> object:
 		csds = frappe.get_all(
-			"Digital Signing Certificate", fields=["name", "company"], order_by="name asc", limit=2
+			"Digital Signing Certificate", fields=["name", "company"], order_by="name asc", limit=1
 		)
 		if not csds:
 			raise unittest.SkipTest("No Digital Signing Certificate on this site")
-		cls.csd = csds[0]
+		return csds[0]
 
 	def setUp(self):
 		self.company = self.csd.company
@@ -72,6 +114,19 @@ class TestStampSalesInvoice(IntegrationTestCase):
 
 	def tearDown(self):
 		frappe.db.rollback()
+
+	def _is_valid_receptor(self, customer) -> bool:
+		"""Checks the RFC/regime pairing the way the web service does.
+
+		Generic RFCs (public/foreign) and a mismatched taxpayer type are
+		rejected by the web service (CFDI40141, CFDI40158), as is the issuer's
+		own RFC. Legal entity RFCs have 12 characters; physical persons 13.
+		"""
+		rfc, regime = customer.tax_id, customer.mx_tax_regime
+		if rfc == self.issuer_rfc or rfc.startswith(("XAXX", "XEXX")):
+			return False
+		regimes = LEGAL_ENTITY_REGIMES if len(rfc) == 12 else PHYSICAL_PERSON_REGIMES
+		return regime in regimes
 
 	def _get_customer(self) -> tuple:
 		"""Finds a registered customer with its real billing address.
@@ -123,19 +178,6 @@ class TestStampSalesInvoice(IntegrationTestCase):
 			}
 		).insert()
 		return address.name
-
-	def _is_valid_receptor(self, customer) -> bool:
-		"""Checks the RFC/regime pairing the way the web service does.
-
-		Generic RFCs (public/foreign) and a mismatched taxpayer type are
-		rejected by the web service (CFDI40141, CFDI40158), as is the issuer's
-		own RFC. Legal entity RFCs have 12 characters; physical persons 13.
-		"""
-		rfc, regime = customer.tax_id, customer.mx_tax_regime
-		if rfc == self.issuer_rfc or rfc.startswith(("XAXX", "XEXX")):
-			return False
-		regimes = LEGAL_ENTITY_REGIMES if len(rfc) == 12 else PHYSICAL_PERSON_REGIMES
-		return regime in regimes
 
 	def _get_item(self) -> tuple:
 		items = frappe.get_all(
@@ -293,3 +335,55 @@ class TestStampSalesInvoice(IntegrationTestCase):
 		self.assertEqual(len(impuestos["Traslados"]), 2)
 		tasas = sorted(t["TasaOCuota"] for t in impuestos["Traslados"].values())
 		self.assertEqual(tasas, [Decimal("0.000000"), Decimal("0.160000")])
+
+
+class TestStampSalesInvoice(_SalesInvoiceStampFixture, IntegrationTestCase):
+	"""Functional test of the CFDI stamping flow against the staging web service.
+
+	Runs only on sites with the web service configured through the
+	``cfdi_api_key``, ``cfdi_api_secret`` and ``cfdi_test_mode`` site config
+	keys; other sites skip the class and run the mocked variant instead.
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.settings = frappe.get_single("CFDI Stamping Settings")
+		if not (cls.settings.api_key and cls.settings.get_secret()):
+			raise unittest.SkipTest("CFDI stamping web service is not configured")
+		cls.csd = cls._get_csd()
+
+
+class TestStampSalesInvoiceMocked(_SalesInvoiceStampFixture, IntegrationTestCase):
+	"""Stamps CFDIs against a local mock of the web service.
+
+	Covers the same flow as the staging class, but the responses come from
+	``MockStampingService``: no network requests, no credits spent. Requires
+	the site fixtures the flow reads (CSD, SAT catalogs, item keys).
+	"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.csd = cls._get_csd()
+
+	def setUp(self):
+		super().setUp()
+		self.service = MockStampingService()
+		for target in (
+			"erpnext_mexico_compliance.ws_client.get_ws_client",
+			"erpnext_mexico_compliance.overrides.sales_invoice.get_ws_client",
+			"erpnext_mexico_compliance.controllers.common.get_ws_client",
+		):
+			self.enterContext(patch(target, return_value=self.service))
+
+	def test_stamp_response_uuid_matches_the_tax_stamp(self):
+		invoice = self._make_invoice(
+			items=[{"qty": 1, "rate": 100}],
+			taxes=[{"account_head": self.iva, "rate": 16, "description": "IVA"}],
+		)
+
+		self.assertEqual(len(self.service.stamped), 1)
+		cfdi = CFDI.from_string(invoice.mx_stamped_xml.encode())
+		timbre = cfdi["Complemento"]["TimbreFiscalDigital"]
+		self.assertEqual(invoice.mx_uuid, timbre["UUID"])
