@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: erpnext-mexico-compliance\n"
 "Report-Msgid-Bugs-To: info@tisinproblemas.com\n"
 "POT-Creation-Date: 2026-12-31 06:23+0000\n"
-"PO-Revision-Date: 2026-12-31 09:20\n"
+"PO-Revision-Date: 2026-12-31 18:42\n"
 "Last-Translator: info@tisinproblemas.com\n"
 "Language-Team: Spanish, Mexico\n"
 "MIME-Version: 1.0\n"
@@ -286,7 +286,7 @@ msgstr "No se puede timbrar una entrada de pago con una referencia {0}"
 #. Label of a Sidebar Item
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/sidebar/mexico_compliance/mexico_compliance.json:34
 msgid "Catalogs"
-msgstr ""
+msgstr "Catálogos"
 
 #. Label of the certificate (Attach) field in DocType 'Digital Signing
 #. Certificate'
@@ -421,7 +421,7 @@ msgstr "El cliente {0} no tiene régimen fiscal"
 
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/report/stamped_invoice_differences/stamped_invoice_differences.js:8
 msgid "Date Range"
-msgstr ""
+msgstr "Rango de Fechas"
 
 #. Name of a DocType
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/default_csd/default_csd.json:37
@@ -455,7 +455,7 @@ msgstr "Descripción"
 
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/report/stamped_invoice_differences/stamped_invoice_differences.py:31
 msgid "Difference"
-msgstr ""
+msgstr "Diferencia"
 
 #. Label of the csd (Link) field in DocType 'Default CSD'
 #. Name of a DocType
@@ -513,22 +513,22 @@ msgstr "Correo electrónico Enviado"
 #. Label of the email_template (Link) field in DocType 'CFDI Email Template'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_email_template/cfdi_email_template.json:27
 msgid "Email Template"
-msgstr ""
+msgstr "Plantilla de Correo Electrónico"
 
 #. Label of the email_templates (Table) field in DocType 'CFDI Stamping
 #. Settings'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.json:127
 msgid "Email Templates"
-msgstr ""
+msgstr "Plantillas de correo"
 
 #: erpnext_mexico_compliance/public/js/utils.js:88
 #, python-brace-format
 msgid "Email not sent to {0} (unsubscribed / disabled)"
-msgstr ""
+msgstr "Correo electrónico no enviado a {0} (dado de baja / desactivado)"
 
 #: erpnext_mexico_compliance/public/js/utils.js:138
 msgid "Email sending undone"
-msgstr ""
+msgstr "Envío de correo electrónico deshecho"
 
 #: erpnext_mexico_compliance/controllers/common.py:371
 msgid "Email with CFDI files sent successfully"
@@ -559,7 +559,7 @@ msgstr "Habilitado"
 
 #: erpnext_mexico_compliance/public/js/utils.js:35
 msgid "Enter Email Recipient(s) in the To, CC, or BCC fields"
-msgstr ""
+msgstr "Introduzca el/los destinatario(s) del correo electrónico en los campos Para, CC o CCO"
 
 #. Label of the files_section (Section Break) field in DocType 'Digital Signing
 #. Certificate'
@@ -580,7 +580,7 @@ msgstr ""
 #. Label of a Sidebar Item
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/sidebar/mexico_compliance/mexico_compliance.json:18
 msgid "Home"
-msgstr ""
+msgstr "Inicio"
 
 #. Option for the 'Tax Type' (Select) field in DocType 'Account'
 #: erpnext_mexico_compliance/fixtures/custom_field.json:515
@@ -698,7 +698,7 @@ msgstr "El producto {0} en la fila {1} no tiene Clave de Producto o Servicio"
 #: erpnext_mexico_compliance/overrides/sales_invoice.py:405
 #, python-brace-format
 msgid "Item {0} at row {1} has a repeated tax: {2} at {3:g}%. Combine the tax rows with the same account and rate into a single row."
-msgstr ""
+msgstr "Artículo {0} en la fila {1} tiene un impuesto repetido: {2} en {3:g}%. Combine las filas de impuestos con la misma cuenta y tarifa en una sola fila."
 
 #: erpnext_mexico_compliance/public/js/sales_invoice.js:34
 msgid "Items with amount of 0 won't be included in the CFDI. Do you want to continue?"
@@ -748,7 +748,7 @@ msgstr "Razón social: {0}"
 #. Label of the letter_head (Link) field in DocType 'CFDI PDF Template'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_pdf_template/cfdi_pdf_template.json:61
 msgid "Letter Head"
-msgstr ""
+msgstr "Membrete"
 
 #. Label of the load_css_sample (Button) field in DocType 'CFDI PDF Template'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_pdf_template/cfdi_pdf_template.json:75
@@ -799,7 +799,7 @@ msgstr "No se encontraron destinatarios para el documento actual."
 #: erpnext_mexico_compliance/mixins/item_wise_tax_detail.py:39
 #, python-brace-format
 msgid "No tax account {} found"
-msgstr ""
+msgstr "Cuenta de impuestos {} no encontrada"
 
 #. Label of the pdf_templates (Table) field in DocType 'CFDI Stamping Settings'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.json:80
@@ -830,7 +830,7 @@ msgstr "Contraseña para la llave del certificado"
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_email_template/cfdi_email_template.json:19
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_pdf_template/cfdi_pdf_template.json:46
 msgid "Payment Entry"
-msgstr ""
+msgstr "Entrada de Pago"
 
 #. Option for the 'CFDI Status' (Select) field in DocType 'Payment Entry'
 #. Option for the 'CFDI Status' (Select) field in DocType 'Sales Invoice'
@@ -1023,7 +1023,7 @@ msgstr ""
 #. Label of the mx_ssn (Data) field in DocType 'Employee'
 #: erpnext_mexico_compliance/fixtures/custom_field.json:1391
 msgid "SSN"
-msgstr ""
+msgstr "Número de Seguro Social"
 
 #. Option for the 'Document Type' (Select) field in DocType 'CFDI Email
 #. Template'
@@ -1034,7 +1034,7 @@ msgstr ""
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/related_sales_invoice/related_sales_invoice.json:18
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/report/stamped_invoice_differences/stamped_invoice_differences.py:15
 msgid "Sales Invoice"
-msgstr ""
+msgstr "Factura de Venta"
 
 #. Label of the mx_second_last_name (Data) field in DocType 'Employee'
 #: erpnext_mexico_compliance/fixtures/custom_field.json:152
@@ -1129,7 +1129,7 @@ msgstr "Régimen Fiscal"
 #. Label of the tax_type (Select) field in DocType 'Account'
 #: erpnext_mexico_compliance/fixtures/custom_field.json:506
 msgid "Tax Type"
-msgstr ""
+msgstr "Tipo de impuestos"
 
 #. Label of the tax_regimes (Table) field in DocType 'SAT CFDI Use'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/sat_cfdi_use/sat_cfdi_use.json:65
@@ -1139,12 +1139,12 @@ msgstr "Regímenes fiscales"
 #: erpnext_mexico_compliance/overrides/sales_invoice.py:358
 #, python-brace-format
 msgid "Tax row {0} ({1}) uses charge type {2}. Only \"On Net Total\" is supported for CFDI stamping."
-msgstr ""
+msgstr "La fila de impuestos {0} ({1}) utiliza el tipo de cargo {2}. Solo \"Sobre el total neto\" es compatible con el timbrado CFDI."
 
 #: erpnext_mexico_compliance/mixins/item_wise_tax_detail.py:35
 #, python-brace-format
 msgid "Tax row {} not found in invoice taxes"
-msgstr ""
+msgstr "Fila de impuestos {} no encontrada entre los impuestos de factura"
 
 #. Label of the test_mode (Check) field in DocType 'CFDI Stamping Settings'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.json:44
@@ -1163,7 +1163,7 @@ msgstr "El motivo de cancelación requiere una entrada de pago sustituta."
 #. Stamping Settings'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.json:142
 msgid "The query token required to use Banxico's SIE API. You can obtain a token on the following URL: https://www.banxico.org.mx/SieAPIRest/service/v1/token"
-msgstr ""
+msgstr "El token de consulta requerido para usar la API SIE de Banxico. Puedes obtener un token en la siguiente URL: https://www.banxico.org.mx/SieAPIRest/service/v1/token"
 
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.py:149
 #, python-brace-format
@@ -1172,7 +1172,7 @@ msgstr "El valor de {0} está establecido desde la configuración del sitio y no
 
 #: erpnext_mexico_compliance/public/js/utils.js:155
 msgid "There were errors while sending email. Please try again."
-msgstr ""
+msgstr "Ha ocurrido un error al enviar el correo electrónico. Por favor, inténtelo de nuevo."
 
 #: erpnext_mexico_compliance/controllers/common.py:276
 msgid "This Document will be cancelled once the CFDI cancellation request is approved"
@@ -1203,7 +1203,7 @@ msgstr "Nombre de UdM"
 #: erpnext_mexico_compliance/mixins/sales_invoice_item.py:49
 #, python-brace-format
 msgid "UOM {0} at row {1} does not have a SAT UOM Key"
-msgstr ""
+msgstr "UOM {0} en la fila {1} no tiene una clave SAT UOM"
 
 #. Label of the uuid (Data) field in DocType 'Related Sales Invoice'
 #. Label of the mx_uuid (Data) field in DocType 'Sales Invoice'
@@ -1221,12 +1221,12 @@ msgstr ""
 #. Option for the 'CFDI Status' (Select) field in DocType 'Sales Invoice'
 #: erpnext_mexico_compliance/fixtures/custom_field.json:1872
 msgid "Valid"
-msgstr ""
+msgstr "Válido"
 
 #. Label of the valid_from (Date) field in DocType 'SAT Relationship Type'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/sat_relationship_type/sat_relationship_type.json:34
 msgid "Valid From"
-msgstr ""
+msgstr "Válida desde"
 
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/digital_signing_certificate/digital_signing_certificate.js:7
 msgid "Validate Certificate"
@@ -1234,7 +1234,7 @@ msgstr "Validar Certificado"
 
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/sat_cfdi_use/sat_cfdi_use.py:48
 msgid "Validation Error"
-msgstr ""
+msgstr "Error de validacion"
 
 #: erpnext_mexico_compliance/public/js/payment_entry.js:89
 #: erpnext_mexico_compliance/public/js/sales_invoice.js:99
@@ -1261,7 +1261,7 @@ msgstr ""
 
 #: erpnext_mexico_compliance/public/js/utils.js:46
 msgid "You are not allowed to send emails related to this document"
-msgstr ""
+msgstr "No tiene permisos para enviar correos electrónicos relacionados con este documento"
 
 #. Label of the mx_zip_code (Data) field in DocType 'Employee'
 #: erpnext_mexico_compliance/fixtures/custom_field.json:1214
