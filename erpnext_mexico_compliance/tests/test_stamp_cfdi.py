@@ -485,11 +485,13 @@ class TestStampSalesInvoiceMocked(_SalesInvoiceStampFixture, IntegrationTestCase
 
 		The files are copied into the site's private files because the
 		doctype reads them from there; the copies are removed on teardown
-		because a rollback does not undo file writes.
+		because a rollback does not undo file writes. The name is unique per
+		test so parallel workers cannot delete each other's files.
 		"""
+		suffix = self.id().rsplit(".", 1)[-1]
 		for extension in ("cer", "key"):
 			source = self.CSD_FIXTURES / f"CSD_Sucursal_1_EKU9003173C9_20230517_223850.{extension}"
-			target = Path(frappe.get_site_path("private", "files", f"test_csd.{extension}"))
+			target = Path(frappe.get_site_path("private", "files", f"test_csd_{suffix}.{extension}"))
 			shutil.copyfile(source, target)
 			self._fixture_files.append(target)
 		return (
@@ -497,8 +499,8 @@ class TestStampSalesInvoiceMocked(_SalesInvoiceStampFixture, IntegrationTestCase
 				{
 					"doctype": "Digital Signing Certificate",
 					"company": self.company,
-					"certificate": "/private/files/test_csd.cer",
-					"key": "/private/files/test_csd.key",
+					"certificate": f"/private/files/test_csd_{suffix}.cer",
+					"key": f"/private/files/test_csd_{suffix}.key",
 					"password": self.CSD_PASSWORD,
 				}
 			)
