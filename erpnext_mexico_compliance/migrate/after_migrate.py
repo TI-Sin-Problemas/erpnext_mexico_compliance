@@ -32,14 +32,20 @@ def set_missing_uuids(doctype: t.Literal["Sales Invoice", "Payment Entry"]):
 
 
 def enqueue_sat_catalogs_update():
-	"""Queues a task to update the SAT Catalogs for the current site."""
-	frappe.enqueue(sat.update_tax_regimes)
-	frappe.enqueue(sat.update_cfdi_uses)
-	frappe.enqueue(sat.update_payment_options)
-	frappe.enqueue(sat.update_payment_methods)
-	frappe.enqueue(sat.update_product_or_service_keys, queue="long")
-	frappe.enqueue(sat.update_relationship_types)
-	frappe.enqueue(sat.update_units_of_measure, queue="long")
+	"""Queues the SAT Catalogs load for the current site if any catalog is empty.
+
+	Existing catalogs are refreshed by the weekly scheduler event, not on every migrate.
+	"""
+	if all(frappe.db.count(doctype) for doctype in sat.CATALOG_DOCTYPES):
+		return
+
+	frappe.enqueue(
+		sat.update_all_catalogs,
+		queue="long",
+		timeout=3600,
+		job_id="sat_catalogs_update",
+		deduplicate=True,
+	)
 	click.echo(f"Queued update of SAT Catalogs for {frappe.local.site}")
 
 
