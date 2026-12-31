@@ -17,7 +17,7 @@ if t.TYPE_CHECKING:
 
 
 class SalesInvoiceItem(sales_invoice_item.SalesInvoiceItem):
-	"""ERPNext Sales Invoice Item override"""
+	"""ERPNext Sales Invoice Item extension"""
 
 	from typing import TYPE_CHECKING
 

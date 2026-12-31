@@ -186,7 +186,7 @@ scheduler_events = {
 #
 # Specify custom mixins to extend the standard doctype controller.
 extend_doctype_class = {
-	"Sales Invoice Item": "erpnext_mexico_compliance.overrides.sales_invoice_item.SalesInvoiceItem",
+	"Sales Invoice Item": "erpnext_mexico_compliance.mixins.sales_invoice_item.SalesInvoiceItem",
 	"Item Wise Tax Detail": "erpnext_mexico_compliance.mixins.item_wise_tax_detail.ItemWiseTaxDetail",
 }
 
