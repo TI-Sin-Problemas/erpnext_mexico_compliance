@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: erpnext-mexico-compliance\n"
 "Report-Msgid-Bugs-To: info@tisinproblemas.com\n"
 "POT-Creation-Date: 2026-12-31 06:23+0000\n"
-"PO-Revision-Date: 2026-12-31 09:20\n"
+"PO-Revision-Date: 2026-12-31 16:14\n"
 "Last-Translator: info@tisinproblemas.com\n"
 "Language-Team: Spanish\n"
 "MIME-Version: 1.0\n"
@@ -286,7 +286,7 @@ msgstr "No se puede timbrar una entrada de pago con una referencia {0}"
 #. Label of a Sidebar Item
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/sidebar/mexico_compliance/mexico_compliance.json:34
 msgid "Catalogs"
-msgstr ""
+msgstr "Catálogos"
 
 #. Label of the certificate (Attach) field in DocType 'Digital Signing
 #. Certificate'
@@ -421,7 +421,7 @@ msgstr "El cliente {0} no tiene régimen fiscal"
 
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/report/stamped_invoice_differences/stamped_invoice_differences.js:8
 msgid "Date Range"
-msgstr ""
+msgstr "Rango de Fechas"
 
 #. Name of a DocType
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/default_csd/default_csd.json:37
@@ -455,7 +455,7 @@ msgstr "Descripción"
 
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/report/stamped_invoice_differences/stamped_invoice_differences.py:31
 msgid "Difference"
-msgstr ""
+msgstr "Diferencia"
 
 #. Label of the csd (Link) field in DocType 'Default CSD'
 #. Name of a DocType
@@ -513,22 +513,22 @@ msgstr "Correo electrónico Enviado"
 #. Label of the email_template (Link) field in DocType 'CFDI Email Template'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_email_template/cfdi_email_template.json:27
 msgid "Email Template"
-msgstr ""
+msgstr "Plantilla de Correo Electrónico"
 
 #. Label of the email_templates (Table) field in DocType 'CFDI Stamping
 #. Settings'
 #: erpnext_mexico_compliance/erpnext_mexico_compliance/doctype/cfdi_stamping_settings/cfdi_stamping_settings.json:127
 msgid "Email Templates"
-msgstr ""
+msgstr "Plantillas de correo"
 
 #: erpnext_mexico_compliance/public/js/utils.js:88
 #, python-brace-format
 msgid "Email not sent to {0} (unsubscribed / disabled)"
-msgstr ""
+msgstr "Correo electrónico no enviado a {0} (dado de baja / desactivado)"
 
 #: erpnext_mexico_compliance/public/js/utils.js:138
 msgid "Email sending undone"
-msgstr ""
+msgstr "Envío de correo electrónico deshecho"
 
 #: erpnext_mexico_compliance/controllers/common.py:371
 msgid "Email with CFDI files sent successfully"
@@ -559,7 +559,7 @@ msgstr "Habilitado"
 
 #: erpnext_mexico_compliance/public/js/utils.js:35
 msgid "Enter Email Recipient(s) in the To, CC, or BCC fields"
-msgstr ""
+msgstr "Introduzca el/los destinatario(s) del correo electrónico en los campos Para, CC o CCO"
 
 #. Label of the files_section (Section Break) field in DocType 'Digital Signing
 #. Certificate'
