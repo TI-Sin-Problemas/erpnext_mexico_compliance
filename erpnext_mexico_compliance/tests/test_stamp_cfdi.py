@@ -396,6 +396,7 @@ class TestStampSalesInvoiceMocked(_SalesInvoiceStampFixture, IntegrationTestCase
 		("SAT Tax Regime", "612", "Personas Fisicas con Actividades Empresariales y Profesionales"),
 		("SAT CFDI Use", "G01", "Adquisicion de mercancias"),
 		("SAT Payment Option", "PUE", "Pago en una sola exhibicion"),
+		("SAT Payment Method", "01", "Efectivo"),
 		("SAT UOM Key", "H87", "Pieza"),
 		("SAT Product or Service Key", "43222610", "Concentradores o hubs de servicio de red"),
 	)
